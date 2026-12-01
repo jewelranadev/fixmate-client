@@ -50,7 +50,7 @@ export default function Topbar({ title, user, role, menuOpen, onMenuOpen }) {
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="hidden items-center gap-2.5 sm:flex">
-            <Avatar name={user.name} size="sm" />
+            <Avatar name={user.name} src={user?.image || null} size="sm" />
             <div className="hidden md:block">
               <p className="text-sm font-medium text-foreground">{user.name}</p>
               <Badge tone={ROLE_TONES[role] || "neutral"} className="mt-0.5">

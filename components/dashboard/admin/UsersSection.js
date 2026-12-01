@@ -70,7 +70,12 @@ function RoleControl({ user, currentUserId, variant, onChangeRole, savingIds }) 
 function UserIdentity({ user }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Avatar name={user.name} alt={user.name} size="md" />
+      <Avatar
+        name={user.name}
+        src={user.image || null}
+        alt={user.name}
+        size="md"
+      />
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold text-foreground">
           {user.name}

@@ -69,7 +69,7 @@ export default function UserMenu({ user }) {
         aria-controls="navbar-user-menu"
         className="flex h-11 items-center gap-2 rounded-field pl-1 pr-2 transition-colors hover:bg-surface-soft"
       >
-        <Avatar name={user.name} size="sm" />
+        <Avatar name={user.name} src={user?.image || null} size="sm" />
         <span className="hidden max-w-28 truncate text-sm font-medium text-foreground md:block">
           {user.name}
         </span>

@@ -32,8 +32,51 @@ export default function ProfileClient({ initialUser }) {
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingImage, setIsSavingImage] = useState(false);
   // Ref guard closes the gap between two clicks in the same tick.
   const submittingRef = useRef(false);
+
+  function showError(err, fallbackMessage) {
+    const apiErrors = err?.errors || {};
+    const { image: imageMessage, ...fieldErrors } = apiErrors;
+    if (Object.keys(fieldErrors).length) setErrors(fieldErrors);
+    if (imageMessage) setImageError(imageMessage);
+    const text = err?.message || fallbackMessage;
+    setStatus("error");
+    setMessage(text);
+    toast.error(text);
+  }
+
+  // Single persistence path shared by the Save button and the image upload.
+  async function persistProfile(values, { remount = true, announce = true } = {}) {
+    const res = await apiFetch("/api/users/profile", {
+      method: "PATCH",
+      body: values,
+    });
+
+    const updatedUser = normalizeUser(res.user ?? { ...user, ...values });
+    setUser(updatedUser);
+    setImageUrl(updatedUser.image ?? "");
+    if (remount) setFormKey((key) => key + 1); // defaultValues reflect saved data
+
+    if (announce) {
+      setStatus("success");
+      setMessage("Profile updated successfully");
+      toast.success("Profile updated successfully");
+    }
+
+    // Both the server-rendered page and the Better Auth session must see the
+    // saved image so navbar/topbar/sidebar avatars update without a logout.
+    router.refresh();
+    try {
+      await session.refetch?.();
+    } catch (error) {
+      // The profile is already saved. A stale session is not a save failure;
+      // the next session read will pick the new image up from MongoDB.
+      console.warn("Session refresh after profile update failed:", error);
+    }
+    return updatedUser;
+  }
 
   async function handleSubmit(event) {
     if (submittingRef.current) return;
@@ -67,35 +110,33 @@ export default function ProfileClient({ initialUser }) {
     submittingRef.current = true;
     setIsSubmitting(true);
     try {
-      const res = await apiFetch("/api/users/profile", {
-        method: "PATCH",
-        body: values,
-      });
-
-      const updatedUser = normalizeUser(res.user ?? { ...user, ...values });
-      setUser(updatedUser);
-      setImageUrl(updatedUser.image ?? "");
-      setStatus("success");
-      setMessage("Profile updated successfully");
-      setFormKey((key) => key + 1); // remount so defaultValues reflect saved data
-      toast.success("Profile updated successfully");
-
-      // Refresh server-rendered profile data and Better Auth session so
-      // navbar/topbar reflect the updated name/image without logout.
-      router.refresh();
-      await session.refetch?.();
+      await persistProfile(values);
     } catch (err) {
-      const apiErrors = err.errors || {};
-      const { image: imageMessage, ...fieldErrors } = apiErrors;
-      if (Object.keys(fieldErrors).length) setErrors(fieldErrors);
-      if (imageMessage) setImageError(imageMessage);
-      const text = err.message || "Could not update your profile";
-      setStatus("error");
-      setMessage(text);
-      toast.error(text);
+      showError(err, "Could not update your profile");
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleImageUpload(url) {
+    const previousUrl = imageUrl;
+    setImageUrl(url);
+    setImageError("");
+    setStatus("idle");
+    setMessage("");
+    setIsSavingImage(true);
+    try {
+      // Persist right away through the existing profile endpoint. Sending only
+      // `image` keeps any in-progress form edits intact.
+      await persistProfile({ image: url }, { remount: false, announce: false });
+      toast.success("Profile photo updated");
+    } catch (err) {
+      // Never leave an unsaved photo looking like a successful update.
+      setImageUrl(previousUrl);
+      showError(err, "Could not save your profile photo");
+    } finally {
+      setIsSavingImage(false);
     }
   }
 
@@ -107,14 +148,10 @@ export default function ProfileClient({ initialUser }) {
       status={status}
       message={message}
       isSubmitting={isSubmitting}
+      isSavingImage={isSavingImage}
       imageUrl={imageUrl}
       imageError={imageError}
-      onImageUpload={(url) => {
-        setImageUrl(url);
-        setImageError("");
-        setStatus("idle");
-        setMessage("");
-      }}
+      onImageUpload={handleImageUpload}
       onImageError={setImageError}
       onSubmit={handleSubmit}
     />

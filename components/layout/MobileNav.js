@@ -70,7 +70,7 @@ export default function MobileNav({ user }) {
           {user ? (
             <div className="space-y-1 border-t border-border pt-4">
               <div className="flex items-center gap-3 px-1 py-1">
-                <Avatar name={user.name} size="md" />
+                <Avatar name={user.name} src={user?.image || null} size="md" />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">
                     {user.name}

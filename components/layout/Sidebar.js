@@ -73,7 +73,7 @@ export default function Sidebar({
       {/* Bottom section: mock identity card */}
       <div className="shrink-0 border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-field p-2">
-          <Avatar name={user.name} size="md" />
+          <Avatar name={user.name} src={user?.image || null} size="md" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">
               {user.name}

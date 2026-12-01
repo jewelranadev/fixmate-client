@@ -86,6 +86,13 @@ export default function FileInput({
     try {
       const url = await uploadImage(file);
       onUpload(url);
+      // The hosted URL is now authoritative. Drop the temporary blob preview
+      // so it cannot keep overriding the real (saved) image in the UI.
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
+      setLocalPreview("");
     } catch (err) {
       const message = err.message || "Image upload failed";
       setUploadError(message);

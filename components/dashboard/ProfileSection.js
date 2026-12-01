@@ -59,6 +59,7 @@ export default function ProfileSection({
   status = "idle",
   message = "",
   isSubmitting = false,
+  isSavingImage = false,
   // Unique id prefix: repeated preview instances must not collide.
   idPrefix = "profile",
   imageUrl = "",
@@ -84,7 +85,7 @@ export default function ProfileSection({
       <Card className="p-5 sm:p-6">
         <div className="flex flex-col items-center text-center">
           <Avatar
-            src={user.image || null}
+            src={imageUrl || user.image || null}
             name={user.name}
             alt={user.name}
             size="lg"
@@ -261,7 +262,7 @@ export default function ProfileSection({
                 onUpload={onImageUpload}
                 onError={onImageError}
                 error={imageError || errors.image || ""}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isSavingImage}
               />
             </div>
           </div>
