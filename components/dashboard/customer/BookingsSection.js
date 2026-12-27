@@ -95,6 +95,7 @@ function BookingCard({ booking, onCancel, onPay, payingId }) {
           alt={booking.serviceTitle}
           width={56}
           height={56}
+          unoptimized
           className="size-14 shrink-0 rounded-field object-cover"
         />
         <div className="min-w-0 flex-1">
@@ -188,6 +189,7 @@ export default function BookingsSection({
                 alt={booking.serviceTitle}
                 width={40}
                 height={40}
+                unoptimized
                 className="size-10 shrink-0 rounded-field object-cover"
               />
               <div className="min-w-0">

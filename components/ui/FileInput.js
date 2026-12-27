@@ -142,7 +142,7 @@ export default function FileInput({
             alt="Selected service image preview"
             width={56}
             height={56}
-            unoptimized={shownPreview.startsWith("blob:")}
+            unoptimized
             className="size-14 shrink-0 rounded-field object-cover"
           />
           <div className="min-w-0">

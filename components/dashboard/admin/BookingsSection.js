@@ -52,6 +52,7 @@ function ServiceCell({ booking }) {
         alt={booking.serviceTitle}
         width={40}
         height={40}
+        unoptimized
         className="size-10 shrink-0 rounded-field object-cover"
       />
       <div className="min-w-0">

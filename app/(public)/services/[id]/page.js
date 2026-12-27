@@ -131,6 +131,7 @@ export default async function ServiceDetailsPage({ params }) {
                 src={service.image}
                 alt={`${service.title} — ${service.category} repair service`}
                 fill
+                unoptimized
                 preload
                 sizes="(max-width: 1023px) 100vw, 58vw"
                 className="object-cover"

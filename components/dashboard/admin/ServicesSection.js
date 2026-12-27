@@ -38,6 +38,7 @@ function ServiceIdentity({ service, size = 40 }) {
         alt={service.title}
         width={size}
         height={size}
+        unoptimized
         className="shrink-0 rounded-field object-cover"
         style={{ width: size, height: size }}
       />

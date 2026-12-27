@@ -89,6 +89,7 @@ export default function OverviewSection({ bookings = [] }) {
                     alt={booking.serviceTitle}
                     width={48}
                     height={48}
+                    unoptimized
                     className="size-12 shrink-0 rounded-field object-cover"
                   />
                   <div className="min-w-0 flex-1">
